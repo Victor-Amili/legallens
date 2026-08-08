@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - LegalLens</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-content { padding: 120px 0 60px; max-width: 600px; margin: 0 auto; text-align: center; }
+    .page-content h1 { font-size: 36px; margin-bottom: 16px; }
+    .page-content p { color: var(--text-muted); margin-bottom: 40px; }
+    .contact-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      text-align: left;
+    }
+    .contact-item { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .contact-item:last-child { border-bottom: none; }
+    .contact-icon { font-size: 24px; }
+    .contact-info h3 { font-size: 16px; margin-bottom: 4px; }
+    .contact-info p { margin: 0; font-size: 14px; }
+    .contact-info a { color: var(--primary-light); text-decoration: none; }
+    .contact-info a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">⚖️</div>
+      <span class="logo-text">LegalLens</span>
+    </div>
+    <a href="index.html" class="btn btn-ghost">← Back to App</a>
+  </nav>
+
+  <div class="container">
+    <div class="page-content">
+      <h1>Contact Us</h1>
+      <p>Have questions? We would love to hear from you.</p>
+
+      <div class="contact-card">
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div class="contact-info">
+            <h3>Email</h3>
+            <p><a href="mailto:support@legallens.app">support@legallens.app</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💼</div>
+          <div class="contact-info">
+            <h3>Business Inquiries</h3>
+            <p><a href="mailto:business@legallens.app">business@legallens.app</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🐦</div>
+          <div class="contact-info">
+            <h3>Twitter / X</h3>
+            <p><a href="https://twitter.com/legallens" target="_blank">@LegalLens</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2026 LegalLens. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

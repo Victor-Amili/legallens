@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegalLens - AI Legal Document Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase SDK --> 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR-PROJECT.firebaseapp.com",
+      projectId: "YOUR-PROJECT",
+      storageBucket: "YOUR-PROJECT.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    window.firebaseAuth = getAuth(app);
+  </script>
+
+  <!-- AdSense (uncomment and replace with your ID) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">⚖️</div>
+      <span class="logo-text">LegalLens</span>
+    </div>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#how-it-works" class="nav-link">How It Works</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn btn-ghost" onclick="openAuthModal('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="openAuthModal('register')">Get Started</button>
+    </div>
+    <div class="nav-user hidden" id="navUser">
+      <span class="user-name" id="userName"></span>
+      <div class="user-menu">
+        <button class="btn btn-ghost btn-sm" onclick="showHistory()">📄 History</button>
+        <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🤖 AI-Powered Legal Analysis</div>
+      <h1 class="hero-title">Understand Your Legal Documents<br><span class="gradient-text">In Seconds</span></h1>
+      <p class="hero-subtitle">Upload any legal document and get instant AI analysis — risks, key terms, compliance checks, and actionable recommendations.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="scrollToAnalyzer()">
+          Analyze Document
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-num">10K+</span><span class="stat-label">Documents Analyzed</span></div>
+          <div class="stat"><span class="stat-num">98%</span><span class="stat-label">Accuracy Rate</span></div>
+          <div class="stat"><span class="stat-num">5min</span><span class="stat-label">Avg. Analysis Time</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Analyzer -->
+  <section class="analyzer-section" id="analyzer">
+    <div class="container">
+      <div class="analyzer-card">
+        <div class="analyzer-header">
+          <h2>📁 Upload Your Legal Document</h2>
+          <p>Drag & drop or click to upload PDF, DOCX, or TXT files</p>
+        </div>
+
+        <!-- Free User Limit Banner -->
+        <div class="limit-banner hidden" id="limitBanner">
+          <div class="limit-content">
+            <span class="limit-icon">⚡</span>
+            <span class="limit-text">Free Plan: <strong id="remainingCount">3</strong> analyses remaining this month</span>
+            <button class="btn btn-premium-sm" onclick="openUpgradeModal()">Upgrade</button>
+          </div>
+        </div>
+
+        <!-- Premium Badge -->
+        <div class="premium-badge hidden" id="premiumBadge">
+          <span>⭐ Premium Member — Unlimited Analysis</span>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.doc" hidden onchange="handleFileSelect(event)">
+          <div class="upload-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          </div>
+          <p class="upload-text">Drop your document here or <span class="upload-link">browse</span></p>
+          <p class="upload-hint">Supports PDF, DOCX, DOC, TXT (max 10MB)</p>
+        </div>
+
+        <!-- Text Input Alternative -->
+        <div class="text-input-area">
+          <div class="divider"><span>or paste text</span></div>
+          <textarea id="textInput" class="text-input" placeholder="Paste your legal document text here..."></textarea>
+          <div class="text-input-actions">
+            <span class="char-count" id="charCount">0 characters</span>
+            <button class="btn btn-primary" id="analyzeTextBtn" onclick="analyzeText()" disabled>
+              <span class="btn-text">Analyze Document</span>
+              <div class="spinner hidden"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ad Container (for free users) -->
+      <div class="ad-container" id="adContainer">
+        <div class="ad-label">Advertisement</div>
+        <!-- Replace with your ad code -->
+        <div class="ad-placeholder">
+          <p>🎯 Your Ad Here</p>
+          <small>Monetag SmartLink or AdSense code goes here</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analysis Results -->
+  <section class="results-section hidden" id="resultsSection">
+    <div class="container">
+      <div class="results-header">
+        <h2>📊 Analysis Results</h2>
+        <div class="results-actions">
+          <button class="btn btn-ghost" onclick="copyResults()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+          <button class="btn btn-ghost" onclick="downloadResults()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Download
+          </button>
+          <button class="btn btn-primary" onclick="resetAnalyzer()">Analyze Another</button>
+        </div>
+      </div>
+
+      <!-- Overall Score -->
+      <div class="score-card">
+        <div class="score-circle" id="scoreCircle">
+          <svg viewBox="0 0 36 36">
+            <path class="score-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path class="score-progress" id="scoreProgress" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+          <div class="score-text">
+            <span class="score-number" id="scoreNumber">--</span>
+            <span class="score-label">Score</span>
+          </div>
+        </div>
+        <div class="score-details">
+          <div class="risk-badge" id="riskBadge">--</div>
+          <p class="score-summary" id="scoreSummary">Analysis in progress...</p>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-grid">
+        <!-- Summary -->
+        <div class="result-card full-width">
+          <div class="result-card-header">
+            <div class="result-icon">📝</div>
+            <h3>Executive Summary</h3>
+          </div>
+          <p class="result-content" id="summaryContent"></p>
+        </div>
+
+        <!-- Key Terms -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <div class="result-icon">🔑</div>
+            <h3>Key Terms</h3>
+          </div>
+          <div class="terms-list" id="termsList"></div>
+        </div>
+
+        <!-- Risks -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <div class="result-icon">⚠️</div>
+            <h3>Risk Assessment</h3>
+          </div>
+          <div class="risks-list" id="risksList"></div>
+        </div>
+
+        <!-- Compliance -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <div class="result-icon">✅</div>
+            <h3>Compliance Status</h3>
+          </div>
+          <div class="compliance-list" id="complianceList"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <div class="result-icon">💡</div>
+            <h3>Recommendations</h3>
+          </div>
+          <div class="recommendations-list" id="recommendationsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Document History -->
+  <section class="history-section hidden" id="historySection">
+    <div class="container">
+      <div class="section-header">
+        <h2>📄 Document History</h2>
+        <button class="btn btn-ghost" onclick="closeHistory()">✕ Close</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No documents analyzed yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-badge">Features</span>
+        <h2>Everything You Need for Legal Document Analysis</h2>
+        <p>Powerful AI tools designed for legal professionals and everyday users</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Instant Analysis</h3>
+          <p>Get comprehensive legal analysis in under 30 seconds using advanced AI</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Risk Detection</h3>
+          <p>Automatically identify potential risks and liabilities in your documents</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📋</div>
+          <h3>Compliance Check</h3>
+          <p>Verify regulatory compliance across multiple jurisdictions</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>Secure & Private</h3>
+          <p>Bank-grade encryption. Your documents are never stored without permission</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Visual Reports</h3>
+          <p>Beautiful, easy-to-understand reports with actionable insights</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💾</div>
+          <h3>Document History</h3>
+          <p>Access all your past analyses anytime, anywhere</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-badge">Process</span>
+        <h2>How LegalLens Works</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Upload Document</h3>
+            <p>Upload any legal document in PDF, DOCX, or TXT format</p>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>AI Analysis</h3>
+            <p>Our AI reads and analyzes every clause and provision</p>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Get Results</h3>
+            <p>Receive a detailed report with risks, terms, and recommendations</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-badge">Pricing</span>
+        <h2>Simple, Transparent Pricing</h2>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <h3>Free</h3>
+            <div class="pricing-price">$0<span>/month</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li>✅ 3 documents/month</li>
+            <li>✅ Basic AI analysis</li>
+            <li>✅ Risk detection</li>
+            <li>✅ Key terms extraction</li>
+            <li class="disabled">❌ Ads supported</li>
+            <li class="disabled">❌ No history</li>
+            <li class="disabled">❌ No downloads</li>
+          </ul>
+          <button class="btn btn-outline btn-block" onclick="openAuthModal('register')">Get Started</button>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Most Popular</div>
+          <div class="pricing-header">
+            <h3>Premium</h3>
+            <div class="pricing-price">$9.99<span>/month</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li>✅ Unlimited documents</li>
+            <li>✅ Advanced AI analysis</li>
+            <li>✅ Full risk assessment</li>
+            <li>✅ Compliance checking</li>
+            <li>✅ Ad-free experience</li>
+            <li>✅ Full history access</li>
+            <li>✅ Download reports</li>
+          </ul>
+          <button class="btn btn-primary btn-block" onclick="openUpgradeModal()">Upgrade Now</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo-icon">⚖️</div>
+          <span class="logo-text">LegalLens</span>
+          <p>AI-powered legal document analysis for everyone</p>
+        </div>
+        <div class="footer-links">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#" onclick="showHistory()">History</a>
+        </div>
+        <div class="footer-links">
+          <h4>Legal</h4>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="contact.html">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 LegalLens. All rights reserved.</p>
+        <p class="disclaimer">Disclaimer: LegalLens provides AI-generated analysis for informational purposes only. It does not constitute legal advice.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay hidden" id="authModal">
+    <div class="modal auth-modal">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <div class="auth-split">
+        <div class="auth-visual">
+          <div class="auth-visual-content">
+            <h2>Welcome to LegalLens</h2>
+            <p>AI-powered legal document analysis at your fingertips</p>
+            <div class="auth-features">
+              <div class="auth-feature">⚡ Instant Analysis</div>
+              <div class="auth-feature">🛡️ Risk Detection</div>
+              <div class="auth-feature">📊 Visual Reports</div>
+            </div>
+          </div>
+        </div>
+        <div class="auth-form-panel">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Sign In</button>
+            <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Create Account</button>
+          </div>
+
+          <!-- Login Form -->
+          <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="loginEmail" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <span class="btn-text">Sign In</span>
+              <div class="spinner hidden"></div>
+            </button>
+            <p class="auth-error hidden" id="loginError"></p>
+          </form>
+
+          <!-- Register Form -->
+          <form class="auth-form hidden" id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="registerName" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="registerEmail" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="registerPassword" placeholder="Min 6 characters" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <span class="btn-text">Create Account</span>
+              <div class="spinner hidden"></div>
+            </button>
+            <p class="auth-error hidden" id="registerError"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade Modal -->
+  <div class="modal-overlay hidden" id="upgradeModal">
+    <div class="modal upgrade-modal">
+      <button class="modal-close" onclick="closeUpgradeModal()">✕</button>
+      <div class="upgrade-header">
+        <div class="upgrade-icon">⭐</div>
+        <h2>Upgrade to Premium</h2>
+        <p>Unlock unlimited document analysis and premium features</p>
+      </div>
+      <div class="upgrade-features">
+        <div class="upgrade-feature">
+          <span class="upgrade-check">✓</span>
+          <span>Unlimited document analysis</span>
+        </div>
+        <div class="upgrade-feature">
+          <span class="upgrade-check">✓</span>
+          <span>Ad-free experience</span>
+        </div>
+        <div class="upgrade-feature">
+          <span class="upgrade-check">✓</span>
+          <span>Full document history</span>
+        </div>
+        <div class="upgrade-feature">
+          <span class="upgrade-check">✓</span>
+          <span>Downloadable reports</span>
+        </div>
+        <div class="upgrade-feature">
+          <span class="upgrade-check">✓</span>
+          <span>Priority AI processing</span>
+        </div>
+      </div>
+      <div class="upgrade-price">
+        <span class="price">$9.99</span>
+        <span class="period">/month</span>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" id="checkoutBtn" onclick="startCheckout()">
+        <span class="btn-text">Upgrade Now</span>
+        <div class="spinner hidden"></div>
+      </button>
+      <p class="upgrade-note">Secure payment via Stripe. Cancel anytime.</p>
+    </div>
+  </div>
+
+  <!-- Interstitial Ad Modal -->
+  <div class="modal-overlay hidden" id="adModal">
+    <div class="modal ad-modal">
+      <div class="ad-content">
+        <div class="ad-timer">
+          <svg class="timer-ring" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="16" fill="none" stroke="var(--border)" stroke-width="2"/>
+            <circle cx="18" cy="18" r="16" fill="none" stroke="var(--primary)" stroke-width="2" 
+              stroke-dasharray="100" stroke-dashoffset="0" id="timerCircle"/>
+          </svg>
+          <span class="timer-text" id="timerText">5</span>
+        </div>
+        <h3>Processing Your Document</h3>
+        <p>Please wait while we analyze your legal document...</p>
+        <div class="ad-slot">
+          <div class="ad-label">Advertisement</div>
+          <!-- Replace with your ad code -->
+          <div class="ad-placeholder">
+            <p>🎯 Your Ad Here</p>
+            <small>Monetag SmartLink or AdSense</small>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="continueAfterAd" onclick="continueAfterAd()" disabled>
+          Continue to Results <span id="adCountdown">(5)</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="skipAdAndUpgrade()">
+          Remove ads — Upgrade to Premium
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast">
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <span class="toast-message" id="toastMessage"></span>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

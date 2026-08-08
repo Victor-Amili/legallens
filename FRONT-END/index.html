@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegalLens - AI Document Explainer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="logo"><i class="fas fa-balance-scale"></i></div>
+            <span class="brand-text">Legal<span class="accent">Lens</span></span>
+        </div>
+
+        <button class="nav-toggle" onclick="toggleNav()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="nav-links" id="navLinks">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <button class="btn btn-primary" onclick="showAuthModal('login')">Sign In</button>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span id="userCount">AI-Powered Legal Analysis</span>
+            </div>
+            <h1>Don't sign what you<br><span class="gradient-text">don't understand</span></h1>
+            <p class="hero-subtitle">AI-powered legal document analysis that transforms complex contracts into plain
+                English. Spot hidden fees, privacy risks, and unfair terms before you sign.</p>
+
+            <!-- Ad Container - shown for free users after analysis -->
+            <div id="adContainer" class="hidden max-w-4xl mx-auto" style="max-width: 800px; margin: 0 auto 1.5rem;">
+            </div>
+
+            <div class="upload-card">
+                <div class="upload-tabs">
+                    <button class="tab active" onclick="switchTab('paste')" id="tab-paste"><i class="fas fa-paste"></i>
+                        Paste Text</button>
+                    <button class="tab" onclick="switchTab('upload')" id="tab-upload"><i class="fas fa-file-upload"></i>
+                        Upload File</button>
+                    <button class="tab" onclick="loadDemo()"><i class="fas fa-magic"></i> Try Demo</button>
+                </div>
+
+                <div class="tab-content" id="input-paste">
+                    <textarea id="documentInput"
+                        placeholder="Paste your legal document text here... (Terms of Service, Rental Agreement, Medical Form, etc.)"></textarea>
+                    <div class="char-count"><span id="charCount">0</span> characters</div>
+                </div>
+
+                <div class="tab-content hidden" id="input-upload">
+                    <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drop your PDF here or click to browse</p>
+                        <span class="hint">Supports PDF, DOCX, TXT (Max 10MB)</span>
+                        <input type="file" id="fileInput" class="hidden" accept=".pdf,.docx,.txt">
+                    </div>
+                </div>
+
+                <button class="btn btn-analyze" onclick="analyzeDocument()" id="analyzeBtn">
+                    <i class="fas fa-search-plus"></i> Analyze Document
+                </button>
+
+                <div class="progress-container hidden" id="progressContainer">
+                    <div class="progress-header">
+                        <span id="progressText">Analyzing with AI...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="results hidden" id="resultsSection">
+            <div class="summary-cards">
+                <div class="card card-critical">
+                    <div class="card-header">
+                        <h3>Critical Risks</h3><span class="badge" id="criticalCount">0</span>
+                    </div>
+                    <p>Issues requiring immediate attention</p>
+                </div>
+                <div class="card card-warning">
+                    <div class="card-header">
+                        <h3>Warnings</h3><span class="badge" id="warningCount">0</span>
+                    </div>
+                    <p>Unfavorable terms to review</p>
+                </div>
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3>Key Info</h3><span class="badge" id="infoCount">0</span>
+                    </div>
+                    <p>Important details summarized</p>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <div class="results-left">
+                    <div class="panel">
+                        <h2><i class="fas fa-list-check"></i> Plain English Summary</h2>
+                        <div id="summaryContent"></div>
+                    </div>
+                    <div class="panel panel-danger">
+                        <h2><i class="fas fa-exclamation-triangle"></i> Red Flags Explained</h2>
+                        <div id="redFlagsContent"></div>
+                    </div>
+                </div>
+                <div class="results-right">
+                    <div class="panel panel-sticky">
+                        <div class="panel-header">
+                            <h2><i class="fas fa-file-contract"></i> Annotated Document</h2>
+                            <div class="legend">
+                                <span><span class="dot dot-red"></span> Risk</span>
+                                <span><span class="dot dot-yellow"></span> Warning</span>
+                            </div>
+                        </div>
+                        <div id="annotatedDoc" class="annotated-text"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="downloadReport()"><i class="fas fa-download"></i> Download
+                    Report</button>
+                <button class="btn btn-primary" onclick="askQuestion()"><i class="fas fa-question-circle"></i> Ask a
+                    Question</button>
+                <button class="btn btn-secondary" onclick="resetApp()"><i class="fas fa-redo"></i> Analyze
+                    Another</button>
+            </div>
+        </section>
+
+        <section class="how-it-works" id="how-it-works">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="fas fa-upload"></i></div>
+                    <h3>Upload Your Document</h3>
+                    <p>Paste text or upload a PDF, DOCX, or TXT file.</p>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="fas fa-brain"></i></div>
+                    <h3>AI Analyzes in Seconds</h3>
+                    <p>Google Gemini scans every clause and identifies risks.</p>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Know Before You Sign</h3>
+                    <p>Get clear summaries, red flags, and recommendations.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <h2>Why People Trust LegalLens</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <h3>Real AI Analysis</h3>
+                    <p>Powered by Google Gemini — not just keyword matching. Real understanding of legal language.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                    <h3>Context Aware</h3>
+                    <p>Understands nuanced legal language across different document types.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                    <h3>Bank-Level Privacy</h3>
+                    <p>Documents are encrypted. We never sell your data.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="supported-docs">
+            <h2>Works with any legal document</h2>
+            <div class="doc-types">
+                <span class="doc-tag"><i class="fas fa-home"></i> Rental Agreements</span>
+                <span class="doc-tag"><i class="fas fa-laptop"></i> Terms of Service</span>
+                <span class="doc-tag"><i class="fas fa-briefcase"></i> Employment Contracts</span>
+                <span class="doc-tag"><i class="fas fa-heartbeat"></i> Medical Consent Forms</span>
+                <span class="doc-tag"><i class="fas fa-credit-card"></i> Loan Agreements</span>
+                <span class="doc-tag"><i class="fas fa-shield-alt"></i> Insurance Policies</span>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>LegalLens is an AI assistant for informational purposes only. It does not constitute legal advice.</p>
+        <p>Free: 3 AI analyses/month with ads. Premium: $9.99/month unlimited.</p>
+        <p>&copy; 2026 LegalLens. All rights reserved.</p>
+    </footer>
+
+    <!-- Auth Modal -->
+    <!-- Auth Modal -->
+    <div class="modal hidden" id="authModal">
+        <div class="modal-backdrop" onclick="closeAuthModal()"></div>
+        <div class="modal-panel">
+            <!-- Left side: Visual/Branding -->
+            <div class="modal-visual">
+                <div class="modal-visual-content">
+                    <div class="modal-logo-large">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h3>LegalLens</h3>
+                    <p>AI-powered legal document analysis. Understand before you sign.</p>
+                    <div class="modal-features">
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>3 free analyses/month</span>
+                        </div>
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Powered by Google Gemini</span>
+                        </div>
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>No credit card required</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-visual-glow"></div>
+            </div>
+
+            <!-- Right side: Form -->
+            <div class="modal-form-section">
+                <button class="modal-close" onclick="closeAuthModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <!-- Sliding tab toggle -->
+                <div class="modal-tabs">
+                    <div class="modal-tab-slider" id="tabSlider"></div>
+                    <button class="modal-tab active" onclick="switchAuthTab('login')" id="auth-tab-login">
+                        Sign In
+                    </button>
+                    <button class="modal-tab" onclick="switchAuthTab('register')" id="auth-tab-register">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="auth-login" class="modal-form">
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="loginEmail" placeholder=" " required>
+                        <label for="loginEmail">Email address</label>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="loginPassword" placeholder=" " required>
+                        <label for="loginPassword">Password</label>
+                        <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-link" onclick="alert('Coming soon!')">Forgot password?</a>
+                    </div>
+                    <button class="btn btn-primary btn-full modal-submit" onclick="handleLogin()">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Register Form -->
+                <div id="auth-register" class="modal-form hidden">
+                    <div class="input-group">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="registerName" placeholder=" " required>
+                        <label for="registerName">Full name</label>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="registerEmail" placeholder=" " required>
+                        <label for="registerEmail">Email address</label>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="registerPassword" placeholder=" " required>
+                        <label for="registerPassword">Password (min 6 chars)</label>
+                        <button type="button" class="toggle-password" onclick="togglePassword('registerPassword')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-primary btn-full modal-submit" onclick="handleRegister()">
+                        <span>Create Account</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Divider -->
+                <div class="modal-divider">
+                    <span>or continue with</span>
+                </div>
+
+                <!-- Social Login -->
+                <div class="social-login">
+                    <button class="social-btn google" onclick="alert('Google auth coming soon!')">
+                        <i class="fab fa-google"></i>
+                        <span>Google</span>
+                    </button>
+                    <button class="social-btn github" onclick="alert('GitHub auth coming soon!')">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                    </button>
+                </div>
+
+                <!-- Footer text -->
+                <p class="modal-footer-text">
+                    By signing in, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade Modal -->
+    <!-- Upgrade Modal -->
+    <div class="modal hidden" id="upgradeModal">
+        <div class="modal-backdrop" onclick="closeUpgradeModal()"></div>
+        <div class="modal-panel modal-panel-single">
+            <!-- Left side: Why upgrade -->
+            <div class="modal-visual modal-visual-premium">
+                <div class="modal-visual-content">
+                    <div class="modal-logo-large" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3>Go Premium</h3>
+                    <p>Unlock the full power of LegalLens AI and never worry about limits again.</p>
+                    <div class="modal-features">
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle" style="color: #f59e0b;"></i>
+                            <span>Unlimited AI analyses</span>
+                        </div>
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle" style="color: #f59e0b;"></i>
+                            <span>No ads, ever</span>
+                        </div>
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle" style="color: #f59e0b;"></i>
+                            <span>Priority AI processing</span>
+                        </div>
+                        <div class="modal-feature">
+                            <i class="fas fa-check-circle" style="color: #f59e0b;"></i>
+                            <span>Document history & exports</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-visual-glow"
+                    style="background: radial-gradient(circle, rgba(245, 158, 11, 0.2), transparent 70%);"></div>
+            </div>
+
+            <!-- Right side: Pricing -->
+            <div class="modal-form-section">
+                <button class="modal-close" onclick="closeUpgradeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; text-align: center;">
+                    Choose Your Plan
+                </h2>
+                <p style="color: var(--text-muted); text-align: center; margin-bottom: 2rem; font-size: 0.9rem;">
+                    Upgrade now and get instant access
+                </p>
+
+                <div class="pricing-cards-upgrade">
+                    <!-- Free Plan -->
+                    <div class="pricing-row">
+                        <div class="pricing-row-left">
+                            <h4>Free</h4>
+                            <p class="pricing-row-price">$0<span>/mo</span></p>
+                        </div>
+                        <ul class="pricing-row-features">
+                            <li><i class="fas fa-check"></i> 3 AI analyses/month</li>
+                            <li><i class="fas fa-check"></i> Real Gemini AI</li>
+                            <li class="disabled"><i class="fas fa-times"></i> Ads shown</li>
+                        </ul>
+                        <button class="btn btn-secondary" disabled style="opacity: 0.5;">Current</button>
+                    </div>
+
+                    <!-- Premium Plan -->
+                    <div class="pricing-row pricing-row-featured">
+                        <div class="popular-badge"
+                            style="position: static; transform: none; margin-bottom: 0.75rem; display: inline-block;">
+                            Most Popular</div>
+                        <div class="pricing-row-left">
+                            <h4>Premium</h4>
+                            <p class="pricing-row-price">$9.99<span>/mo</span></p>
+                        </div>
+                        <ul class="pricing-row-features">
+                            <li><i class="fas fa-check"></i> Unlimited AI analyses</li>
+                            <li><i class="fas fa-check"></i> No ads</li>
+                            <li><i class="fas fa-check"></i> Deep risk analysis</li>
+                            <li><i class="fas fa-check"></i> Document history</li>
+                            <li><i class="fas fa-check"></i> Export reports</li>
+                        </ul>
+                        <button class="btn btn-primary btn-full" onclick="handleUpgrade()"
+                            style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                            Upgrade Now <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="modal-footer-text" style="margin-top: 1.5rem;">
+                    Cancel anytime. No hidden fees.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <!-- Ad Interstitial Modal -->
+<div class="modal hidden" id="adModal">
+    <div class="modal-backdrop" onclick="closeAdModal()"></div>
+    <div class="ad-panel">
+        <div class="ad-header">
+            <span class="ad-label">Advertisement</span>
+            <span class="ad-timer" id="adTimer">Skip in 5s</span>
+        </div>
+        
+        <div class="ad-content">
+            <div class="ad-brand">
+                <i class="fas fa-crown"></i>
+                <span>LegalLens Premium</span>
+            </div>
+            <h3>Tired of waiting?</h3>
+            <p>Upgrade to Premium and skip ads forever. Get unlimited AI analysis with zero interruptions.</p>
+            <ul class="ad-benefits">
+                <li><i class="fas fa-check"></i> No ads, ever</li>
+                <li><i class="fas fa-check"></i> Unlimited documents</li>
+                <li><i class="fas fa-check"></i> Priority AI processing</li>
+            </ul>
+            <button class="btn btn-primary btn-full" onclick="handleUpgrade()" id="adUpgradeBtn">
+                Upgrade Now — $9.99/mo
+            </button>
+        </div>
+        
+        <div class="ad-footer">
+            <button class="ad-skip-btn" id="adSkipBtn" disabled onclick="closeAdAndAnalyze()">
+                <span id="skipText">Skip ad in 5...</span>
+            </button>
+        </div>
+        
+        <div class="ad-progress">
+            <div class="ad-progress-bar" id="adProgressBar"></div>
+        </div>
+    </div>
+</div>
+</body>
+
+</html>
